@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+  :root {
+    --li-blue:        #0a66c2;
+    --li-blue-hover:  #004182;
+    --li-blue-active: #09223b;
+    --li-blue-tint:   rgba(10, 102, 194, 0.08);
+
+    --li-text:        rgba(0, 0, 0, 0.9);
+    --li-text-2:      rgba(0, 0, 0, 0.6);
+    --li-text-3:      rgba(0, 0, 0, 0.45);
+
+    --li-border:      rgba(0, 0, 0, 0.6);
+    --li-hairline:    rgba(0, 0, 0, 0.08);
+    --li-error:       #b24020;
+
+    --li-surface:     #ffffff;
+    --li-radius:      8px;
+    --li-pill:        9999px;
+
+    --li-shadow-card: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --li-shadow-btn:  0 0 0 1px rgba(0, 0, 0, 0.6);
+
+    --font-stack: -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-stack);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--li-text);
+    background: linear-gradient(180deg, #eef3f8 0%, #f8fbfd 45%, #ffffff 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  a { color: var(--li-blue); }
+
+  /* ============================================================
+     Top navigation
+     ============================================================ */
+  .topbar {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--li-hairline);
+  }
+
+  .topbar__inner {
+    max-width: 1128px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+  .logo svg { display: block; width: 34px; height: 34px; }
+  .logo:focus-visible { outline: 2px solid var(--li-blue); outline-offset: 3px; }
+
+  .topbar__actions { display: flex; align-items: center; gap: 8px; }
+
+  /* ============================================================
+     Buttons
+     ============================================================ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 20px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    border: 0;
+    border-radius: var(--li-pill);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease,
+                box-shadow .15s ease, border-color .15s ease;
+  }
+
+  .btn:focus-visible { outline: 2px solid var(--li-blue); outline-offset: 2px; }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--li-blue);
+  }
+  .btn--ghost:hover { background: var(--li-blue-tint); }
+
+  .btn--outline {
+    background: transparent;
+    color: var(--li-blue);
+    box-shadow: inset 0 0 0 1px var(--li-blue);
+  }
+  .btn--outline:hover {
+    background: var(--li-blue-tint);
+    box-shadow: inset 0 0 0 2px var(--li-blue);
+  }
+
+  .btn--primary {
+    width: 100%;
+    height: 52px;
+    background: var(--li-blue);
+    color: #fff;
+  }
+  .btn--primary:hover  { background: var(--li-blue-hover); }
+  .btn--primary:active { background: var(--li-blue-active); }
+
+  .btn--social {
+    width: 100%;
+    height: 52px;
+    background: var(--li-surface);
+    color: var(--li-text);
+    box-shadow: inset 0 0 0 1px var(--li-border);
+    font-weight: 600;
+  }
+  .btn--social:hover {
+    background: rgba(0, 0, 0, 0.04);
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.75);
+  }
+  .btn--social svg { flex: 0 0 auto; }
+
+  /* ============================================================
+     Layout
+     ============================================================ */
+  .main {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px 64px;
+  }
+
+  .main__inner {
+    width: 100%;
+    max-width: 1128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+  }
+
+  .hero { flex: 0 1 560px; }
+
+  .hero__title {
+    margin: 0;
+    font-size: clamp(28px, 4.2vw, 56px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--li-text);
+  }
+
+  .auth {
+    flex: 0 0 400px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  /* ============================================================
+     Sign-in card
+     ============================================================ */
+  .card {
+    background: var(--li-surface);
+    border-radius: var(--li-radius);
+    box-shadow: var(--li-shadow-card), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    padding: 24px;
+  }
+
+  .card__title {
+    margin: 0 0 4px;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--li-text);
+  }
+
+  .card__subtitle {
+    margin: 0 0 24px;
+    font-size: 15px;
+    color: var(--li-text-2);
+  }
+
+  /* ============================================================
+     Form fields — floating label
+     ============================================================ */
+  .field { margin-bottom: 16px; }
+
+  .field__control { position: relative; }
+
+  .input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--li-text);
+    background: var(--li-surface);
+    border: 1px solid var(--li-border);
+    border-radius: 4px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .input::placeholder { color: transparent; }
+
+  .input:hover { border-color: rgba(0, 0, 0, 0.9); }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--li-blue);
+    box-shadow: inset 0 0 0 1px var(--li-blue);
+  }
+
+  .input--password { padding-right: 72px; }
+
+  .input__label {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 4px;
+    margin-left: -4px;
+    font-size: 16px;
+    color: var(--li-text-2);
+    background: var(--li-surface);
+    pointer-events: none;
+    user-select: none;
+    transition: top .12s ease, font-size .12s ease, color .12s ease;
+  }
+
+  .input:focus ~ .input__label,
+  .input:not(:placeholder-shown) ~ .input__label {
+    top: 0;
+    font-size: 12px;
+  }
+
+  .input:focus ~ .input__label { color: var(--li-blue); }
+
+  .input__toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 4px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--li-blue);
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .input__toggle:hover { text-decoration: underline; }
+  .input__toggle:focus-visible { outline: 2px solid var(--li-blue); outline-offset: 1px; }
+
+  /* Error state */
+  .field.has-error .input {
+    border-color: var(--li-error);
+    box-shadow: inset 0 0 0 1px var(--li-error);
+  }
+  .field.has-error .input ~ .input__label { color: var(--li-error); }
+
+  .field__error {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--li-error);
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity .15s ease, max-height .15s ease;
+  }
+  .field__error.is-visible {
+    opacity: 1;
+    max-height: 60px;
+  }
+
+  /* ============================================================
+     Forgot password / divider / footer links
+     ============================================================ */
+  .card__forgot {
+    text-align: right;
+    margin: -4px 0 20px;
+  }
+  .card__forgot a {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .card__forgot a:hover { text-decoration: underline; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--li-text-2);
+  }
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--li-hairline);
+  }
+
+  .card__socials { display: grid; gap: 12px; }
+
+  .card__register {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 16px;
+    color: var(--li-text);
+  }
+  .card__register a { font-weight: 600; text-decoration: none; }
+  .card__register a:hover { text-decoration: underline; }
+
+  /* ============================================================
+     Footer
+     ============================================================ */
+  .footer {
+    flex-shrink: 0;
+    padding: 8px 16px 40px;
+  }
+
+  .footer__inner { max-width: 1128px; margin: 0 auto; }
+
+  .footer__links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 20px;
+    margin: 0 0 14px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .footer__links a {
+    color: var(--li-text-2);
+    text-decoration: none;
+  }
+  .footer__links a:hover { color: var(--li-blue); text-decoration: underline; }
+
+  .footer__lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--li-text-2);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .footer__lang:hover { color: var(--li-blue); }
+  .footer__lang svg { width: 10px; height: 10px; }
+
+  .footer__copy {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--li-text-2);
+  }
+
+  /* ============================================================
+     Responsive
+     ============================================================ */
+  @media (max-width: 899px) {
+    .main { padding: 28px 16px 40px; align-items: flex-start; }
+    .main__inner { flex-direction: column; gap: 28px; align-items: center; }
+    .hero { flex: none; width: 100%; max-width: 400px; text-align: center; }
+    .hero__title { font-size: 28px; }
+    .auth { flex: none; }
+  }
+
+  @media (max-width: 420px) {
+    .card { padding: 20px; }
+    .card__title { font-size: 26px; }
+    .topbar__actions .btn--ghost { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= Header ================= -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="#" class="logo" aria-label="Home">
+        <svg viewBox="0 0 24 24" role="img" aria-hidden="true" focusable="false">
+          <path fill="#0a66c2" d="M20.5 2h-17A1.5 1.5 0 0 0 2 3.5v17A1.5 1.5 0 0 0 3.5 22h17a1.5 1.5 0 0 0 1.5-1.5v-17A1.5 1.5 0 0 0 20.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 1 1 8.3 6.5a1.78 1.78 0 0 1-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0 0 13 14.19a.66.66 0 0 0 0 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 0 1 2.7-1.4c1.55 0 3.36.86 3.36 3.66z"/>
+        </svg>
+      </a>
+
+      <nav class="topbar__actions" aria-label="Account">
+        <a href="#" class="btn btn--ghost">Join now</a>
+        <a href="#" class="btn btn--outline">Sign in</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= Main ================= -->
+  <main class="main">
+    <div class="main__inner">
+
+      <div class="hero">
+        <h1 class="hero__title">Welcome to your professional community</h1>
+      </div>
+
+      <div class="auth">
+        <section class="card" aria-labelledby="signinHeading">
+
+          <h2 id="signinHeading" class="card__title">Sign in</h2>
+          <p class="card__subtitle">Stay updated on your professional world</p>
+
+          <form id="loginForm" action="process.php" method="post" novalidate>
+
+            <!-- Email / phone -->
+            <div class="field">
+              <div class="field__control">
+                <input
+                  type="email"
+                  id="session_key"
+                  name="session_key"
+                  class="input"
+                  placeholder=" "
+                  autocomplete="username"
+                  required
+                  aria-required="true"
+                  aria-describedby="session_key-error">
+                <label for="session_key" class="input__label">Email or phone</label>
+              </div>
+              <p class="field__error" id="session_key-error" aria-live="polite"></p>
+            </div>
+
+            <!-- Password -->
+            <div class="field">
+              <div class="field__control">
+                <input
+                  type="password"
+                  id="session_password"
+                  name="session_password"
+                  class="input input--password"
+                  placeholder=" "
+                  autocomplete="current-password"
+                  required
+                  aria-required="true"
+                  aria-describedby="session_password-error">
+                <label for="session_password" class="input__label">Password</label>
+                <button
+                  type="button"
+                  id="togglePassword"
+                  class="input__toggle"
+                  aria-pressed="false"
+                  aria-label="Show password">Show</button>
+              </div>
+              <p class="field__error" id="session_password-error" aria-live="polite"></p>
+            </div>
+
+            <div class="card__forgot">
+              <a href="#">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn--primary" id="signInBtn">Sign in</button>
+          </form>
+
+          <div class="divider" aria-hidden="true">or</div>
+
+          <div class="card__socials">
+            <button type="button" class="btn btn--social" aria-label="Sign in with Apple">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
+                <path d="M17.05 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.61-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.75-.78-2.87-.76-1.48.02-2.84.86-3.6 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.18-.02 1.93-1.08 2.65-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.31-3.5zM14.9 5.6c.6-.73 1.01-1.75.9-2.76-.87.04-1.93.58-2.55 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.57-1.22z"/>
+              </svg>
+              Sign in with Apple
+            </button>
+
+            <button type="button" class="btn btn--social" aria-label="Sign in with Google">
+              <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              Sign in with Google
+            </button>
+          </div>
+
+          <p class="card__register">New? <a href="#">Join now</a></p>
+
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <ul class="footer__links">
+        <li><a href="#">User Agreement</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+        <li><a href="#">Copyright Policy</a></li>
+        <li><a href="#">Brand Policy</a></li>
+        <li><a href="#">Guest Controls</a></li>
+        <li><a href="#">Community Guidelines</a></li>
+        <li>
+          <button type="button" class="footer__lang">
+            English (English)
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+              <path d="M3 6l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </li>
+      </ul>
+      <p class="footer__copy">Corporation © 2025</p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var form          = document.getElementById('loginForm');
+    var emailInput    = document.getElementById('session_key');
+    var passwordInput = document.getElementById('session_password');
+    var toggleBtn     = document.getElementById('togglePassword');
+
+
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function fieldOf(input) { return input.closest('.field'); }
+
+    /**
+     * Show / clear the error state for a field.
+     * @returns {boolean} true when the field is valid
+     */
+    function setError(input, message) {
+      var field = fieldOf(input);
+      var error = field.querySelector('.field__error');
+
+      if (message) {
+        field.classList.add('has-error');
+        input.setAttribute('aria-invalid', 'true');
+        error.textContent = message;
+        error.classList.add('is-visible');
+        return false;
+      }
+
+      field.classList.remove('has-error');
+      input.removeAttribute('aria-invalid');
+      error.textContent = '';
+      error.classList.remove('is-visible');
+      return true;
+    }
+
+    function validateEmailOrPhone() {
+      var value = emailInput.value.trim();
+
+      if (!value) {
+        return setError(emailInput, 'Please enter an email address or phone number.');
+      }
+
+      if (value.indexOf('@') > -1) {
+        if (!EMAIL_RE.test(value)) {
+          return setError(emailInput, 'Please enter a valid email address.');
+        }
+      } else {
+        var digits = value.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          return setError(emailInput, 'Please enter a valid email address or phone number.');
+        }
+      }
+
+      return setError(emailInput, '');
+    }
+
+    function validatePassword() {
+      if (!passwordInput.value) {
+        return setError(passwordInput, 'Please enter a password.');
+      }
+      return setError(passwordInput, '');
+    }
+
+    /* ---------- Password visibility toggle ---------- */
+    function togglePassword() {
+      var show = passwordInput.type === 'password';
+
+      passwordInput.type = show ? 'text' : 'password';
+      toggleBtn.textContent = show ? 'Hide' : 'Show';
+      toggleBtn.setAttribute('aria-pressed', String(show));
+      toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+
+      /* Keep the caret where the user left it */
+      var end = passwordInput.value.length;
+      try { passwordInput.setSelectionRange(end, end); } catch (e) { /* noop */ }
+      passwordInput.focus();
+    }
+
+    toggleBtn.addEventListener('click', togglePassword);
+
+    /* ---------- Validation wiring ---------- */
+    emailInput.addEventListener('blur', validateEmailOrPhone);
+    passwordInput.addEventListener('blur', validatePassword);
+
+    /* Only re-validate while typing if the field is already flagged,
+       so we never scold the user mid-typing. */
+    emailInput.addEventListener('input', function () {
+      if (fieldOf(emailInput).classList.contains('has-error')) validateEmailOrPhone();
+    });
+    passwordInput.addEventListener('input', function () {
+      if (fieldOf(passwordInput).classList.contains('has-error')) validatePassword();
+    });
+
+    /* ---------- Submit ---------- */
+    form.addEventListener('submit', function (event) {
+      var emailValid    = validateEmailOrPhone();
+      var passwordValid = validatePassword();
+
+      if (!emailValid) {
+        event.preventDefault();
+        emailInput.focus();
+        return;
+      }
+      if (!passwordValid) {
+        event.preventDefault();
+        passwordInput.focus();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

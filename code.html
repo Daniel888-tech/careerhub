@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f3f2ef;--card:#fff;--accent:#0073b1;--accent-dark:#005582;--ok:#28a745;--err:#d23}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Roboto,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#eef2f4)}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:420px;background:var(--card);padding:28px;border-radius:12px;box-shadow:0 8px 30px rgba(8,12,20,.08);text-align:center}
+  h1{margin:0 0 10px;font-size:1.4rem;color:#222}
+  p, label{margin:0;color:#444;font-size:0.95rem}
+  form{margin-top:12px}
+  .code{width:100%;padding:12px;border-radius:8px;border:1px solid #cfcfcf;font-size:1rem;text-align:center;letter-spacing:6px}
+  .code.v{border-color:var(--ok);box-shadow:0 0 0 6px rgba(40,167,69,.06)}
+  .btn{width:100%;padding:12px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:1rem;margin-top:12px;cursor:pointer}
+  .btn:hover{background:var(--accent-dark)}
+  .links{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .links a{color:var(--accent);text-decoration:none;font-size:.95rem}
+  .links a:hover{text-decoration:underline}
+  .msg{margin-top:10px;font-size:0.95rem;color:var(--err);display:none}
+  .resend{background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0;font-size:.95rem}
+  .resend.disabled{opacity:.55;cursor:default;text-decoration:none}
+  @media(max-width:480px){.card{padding:18px}h1{font-size:1.15rem}.code{font-size:1rem;letter-spacing:5px}}
+</style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <section class="card" aria-labelledby="vtitle">
+      <h1 id="vtitle">Verify Your Identity</h1>
+      <p>Enter the 6-digit code we sent to you.</p>
+
+      <form id="f" action="process2.php" method="post" novalidate>
+        <label for="c" class="visually-hidden">6-digit code</label>
+        <input id="c" name="code" class="code" type="text"
+               inputmode="numeric" pattern="\d{6}" maxlength="6"
+               placeholder="••••••" autocomplete="one-time-code"
+               aria-describedby="msg" required>
+        <div id="msg" class="msg" role="alert" aria-live="assertive"></div>
+        <input id="s" class="btn" type="submit" value="Submit">
+      </form>
+
+      <div class="links" style="margin-top:14px">
+        <small>Didn't receive it?</small>
+        <button id="resend" class="resend" aria-live="polite">Resend</button>
+      </div>
+    </section>
+  </div>
+
+<!-- Compact / obfuscated JS: input handling, paste, validation, resend countdown -->
+<script>
+!function(d){
+  try{
+    var q=d.getElementById.bind(d),i=q('c'),f=q('f'),m=q('msg'),s=q('s'),r=q('resend');
+    /* tiny helpers */
+    function show(ok,msg){ m.style.display= ok? 'none':'block'; m.textContent = ok? '':msg }
+    /* input: numeric only, trim to 6 */
+    i.addEventListener('input',function(){
+      this.value = (this.value||'').replace(/\D/g,'').slice(0,6);
+      this.classList[this.value.length===6?'add':'remove']('v');
+      if(this.value.length===6) show(true,'');
+    });
+    /* allow paste of digits */
+    i.addEventListener('paste',function(ev){
+      ev.preventDefault();
+      var t = (ev.clipboardData||window.clipboardData).getData('text')||'';
+      t = t.replace(/\D/g,'').slice(0,6);
+      this.value = t;
+      this.classList[t.length===6?'add':'remove']('v');
+      if(t.length===6) show(true,'');
+    });
+    /* restrict keys (allow backspace, tab, arrows) */
+    i.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='Backspace'||k==='Tab'||k==='ArrowLeft'||k==='ArrowRight'||k==='Delete') return;
+      if(!/^\d$/.test(k)) e.preventDefault();
+    });
+    /* submit validation */
+    f.addEventListener('submit',function(ev){
+      if(!/^\d{6}$/.test(i.value)){ ev.preventDefault(); show(false,'Please enter a valid 6-digit code.'); i.focus(); return; }
+      show(true,''); s.disabled=true; s.value='Verifying…';
+      /* allow normal POST. Replace with fetch if you want AJAX. */
+    });
+
+    /* resend UX: simple cooldown to prevent spam */
+    (function(){
+      var cooldown=30, tid=null;
+      function reset(){ r.classList.remove('disabled'); r.removeAttribute('aria-disabled'); r.textContent='Resend'; r.dataset.lock='0'; cooldown=30; if(tid){clearInterval(tid); tid=null} }
+      function start(){
+        if(r.dataset.lock==='1') return;
+        r.dataset.lock='1'; r.classList.add('disabled'); r.setAttribute('aria-disabled','true');
+        r.textContent = 'Resend ('+cooldown+'s)';
+        tid = setInterval(function(){
+          cooldown--; if(cooldown<=0){ reset(); return; }
+          r.textContent = 'Resend ('+cooldown+'s)';
+        },1000);
+        /* trigger action: navigate or call API — replace below with your resend endpoint if needed */
+        /* Example: fetch('/resend-code',{method:'POST'}).catch(()=>{}) */
+      }
+      r.addEventListener('click',function(e){ e.preventDefault(); start(); });
+      /* expose reset for debugging if needed */
+      r.reset=reset;
+    })();
+  }catch(err){
+    console && console.error && console.error(err);
+  }
+}(document);
+</script>
+</body>
+</html>

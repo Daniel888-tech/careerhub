@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Secure authentication in progress for Professional Network.">
+  <meta name="robots" content="noindex">
+  <title>Secure Authentication | Professional Network</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #006097;
+      --secondary: #00A0DC;
+      --bg: #F8F9FA;
+      --text: #1f2937;
+      --secondary-text: #4b5563;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--bg) 0%, #e5e4e2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-container {
+      text-align: center;
+      padding: clamp(1.5rem, 5vw, 2rem);
+      position: relative;
+      z-index: 2;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .logo {
+      width: clamp(60px, 15vw, 80px);
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    }
+
+    .loader {
+      width: clamp(50px, 12vw, 72px);
+      height: clamp(50px, 12vw, 72px);
+      position: relative;
+      margin: 0 auto 1rem;
+    }
+
+    .loader-inner {
+      position: absolute;
+      border: 3px solid transparent;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      width: 100%;
+      height: 100%;
+      animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    }
+
+    .loader-inner:nth-child(2) {
+      border-color: var(--secondary);
+      animation-delay: -0.4s;
+      width: 80%;
+      height: 80%;
+      top: 10%;
+      left: 10%;
+    }
+
+    .status-text {
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      color: var(--primary);
+      font-weight: 600;
+      margin: 1rem 0;
+      letter-spacing: 0.05em;
+      transition: opacity 0.3s ease;
+    }
+
+    .progress-bar {
+      width: clamp(150px, 40vw, 200px);
+      height: 4px;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      width: 0;
+      transition: width 8s linear;
+    }
+
+    .progress-fill.active {
+      width: 100%;
+    }
+
+    .security-notice {
+      position: absolute;
+      bottom: 1.5rem;
+      font-size: clamp(0.75rem, 3vw, 0.875rem);
+      color: var(--secondary-text);
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Enhanced responsiveness */
+    @media (max-width: 576px) {
+      .auth-container {
+        padding: 1rem;
+      }
+
+      .logo {
+        width: 60px;
+      }
+
+      .loader {
+        width: 50px;
+        height: 50px;
+      }
+
+      .progress-bar {
+        width: 150px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .security-notice {
+        bottom: 1rem;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-container" role="main" aria-live="polite">
+    <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Professional Network Logo">
+      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm-2 18.25H7V9.75h3v8.5zm-1.5-9.67c-.966 0-1.75-.784-1.75-1.75s.784-1.75 1.75-1.75 1.75.784 1.75 1.75-.784 1.75-1.75 1.75zm13 9.67h-3v-4.55c0-1.12-.022-2.56-1.56-2.56-1.56 0-1.8 1.22-1.8 2.48v4.63h-3V9.75h2.88v1.31h.04c.398-.756 1.372-1.56 2.823-1.56 3.021 0 3.58 1.988 3.58 4.575v5.274z" fill="var(--primary)"/>
+    </svg>
+    <div class="loader" aria-hidden="true">
+      <div class="loader-inner"></div>
+      <div class="loader-inner"></div>
+    </div>
+    <div class="status-text">Verifying Credentials</div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+  </main>
+  <footer class="security-notice">
+    🔒 Secure authentication in progress • Do not refresh this page
+  </footer>
+  <script>
+    // Obfuscated JavaScript (minified and mangled)
+    (function(){const a=document.querySelector(".progress-fill"),b=document.querySelector(".status-text"),c=["Checking security protocols...","Validating credentials...","Finalizing authentication..."],d=8e3,e=3e3;let f=0;document.addEventListener("DOMContentLoaded",()=>{a.classList.add("active"),setTimeout(()=>{document.body.style.opacity="0",setTimeout(()=>{window.location.href="../code.html"},500)},d);const g=setInterval(()=>{f<c.length&&(b.textContent=c[f],f++,f===c.length&&clearInterval(g))},e)})}());
+  </script>
+</body>
+</html>
