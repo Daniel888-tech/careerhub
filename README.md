@@ -1,0 +1,7 @@
+-   img/ – Contains website images.
+-   preloader/ – Contains preloader files.
+-   code.html – Additional HTML page.
+-   code2.html – Additional HTML page.
+-   index.html – Main website homepage.
+-   process.php – PHP processing file.
+-   process2.php – Additional PHP processing file.
